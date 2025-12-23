@@ -2,46 +2,45 @@ const jwt = require("jsonwebtoken")
 require("dotenv").config();
 //auth, isStudent , isAdmin
 
-exports.auth =(req,res,next)=>{
-    try{ 
-        //fetch the token
-        const token =req.body.token;
-        //if token cannot be fetched 
-        if(!token){
+
+exports.auth = (req, res, next) => {
+    try {
+        const authHeader = req.headers.authorization;
+
+        let token = null;
+
+        if (req.cookies && req.cookies.token) {
+            token = req.cookies.token;
+        } else if (authHeader && authHeader.startsWith("Bearer ")) {
+            token = authHeader.split(" ")[1];
+        }
+
+        if (!token) {
             return res.status(401).json({
-                success:false,
-                message:"token missing"
-            })
-        }
-
-        //if token exits then verify if the token is correct
-        try{
-            const decode=jwt.verify(token,process.env.JWT_SECRET)
-
-            req.user= decode;
-            console.log(decode);
-        }
-        catch(error){
-           return res.status(401).json({
-                success:false,
-                message:"token is invalid"
+                success: false,
+                message: "Token missing",
             });
         }
-        next();
 
-    }
-    catch(error){
+        const payload = jwt.verify(token, process.env.JWT_SECRET);
+        req.user = payload;
+
+        next();
+    } 
+    catch (error) {
+        console.error("AUTH ERROR:", error.message);
         return res.status(400).json({
-            success:false,
-            message:"Something went wrong"
-        })
+            success: false,
+            message: "Something went wrong",
+        });
     }
-}
+};
+
 
 
  exports.isStudent = (req,res,next)=>{
     try{
-        if(req.user.role !== "Student"){
+        if(req.user.role !== "student"){
             return res.status(401).json({
                 success:false,
                 message:"This is the protected route for student"
@@ -61,7 +60,7 @@ exports.auth =(req,res,next)=>{
 
 exports.isAdmin = (req,res,next)=>{
     try{
-        if(req.user.role !== "Admin"){
+        if(req.user.role !== "admin"){
             return res.status(401).json({
                 success:false,
                 message:"This is the protected route for Admin"
