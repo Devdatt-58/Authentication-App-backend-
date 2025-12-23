@@ -17,17 +17,17 @@ router.get("/test",auth,(req,res)=>{
     });
 });
 
-router.get("/Student",auth,isStudent,(req,res)=>{
+router.get("/student",auth,isStudent,(req,res)=>{
     return res.status(200).json({
         success:true,
         message:"welcome to the protected route of student"
     });
 })
 
-router.get("/Admin",auth,isAdmin,(req,res)=>{
+router.get("/admin",auth,isAdmin,(req,res)=>{
     return res.status(200).json({
         success:true,
-        message:"welcome to the protected route of student"
+        message:"welcome to the protected route of admin"
     });
 })
 
